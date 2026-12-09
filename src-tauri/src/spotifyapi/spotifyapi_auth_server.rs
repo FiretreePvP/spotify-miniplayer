@@ -1,19 +1,19 @@
 use std::{collections::HashMap, sync::Arc};
 
 use axum::{
-    Router,
     extract::{Query, State},
     response::Html,
     routing::get,
+    Router,
 };
 use tokio::sync::oneshot;
 
 #[derive(Clone)]
-pub struct AppState {
+pub struct OAuthState {
     sender: Arc<tokio::sync::Mutex<Option<oneshot::Sender<String>>>>,
 }
 
-impl AppState {
+impl OAuthState {
     pub fn new(sender: oneshot::Sender<String>) -> Self {
         Self {
             sender: Arc::new(tokio::sync::Mutex::new(Some(sender))),
@@ -21,14 +21,14 @@ impl AppState {
     }
 }
 
-pub fn create_app(state: AppState) -> Router {
+pub fn create_app(state: OAuthState) -> Router {
     Router::new()
         .route("/callback", get(callback))
         .with_state(state)
 }
 
 pub async fn callback(
-    State(state): State<AppState>,
+    State(state): State<OAuthState>,
     Query(params): Query<HashMap<String, String>>,
 ) -> Html<String> {
     if let Some(code) = params.get("code") {

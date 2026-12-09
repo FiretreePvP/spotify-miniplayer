@@ -2,7 +2,7 @@ use std::result;
 
 use axum::http::response;
 
-use crate::api::spotify::*;
+use super::spotifyapi_objects::*;
 
 pub struct ApiClient {
     client: reqwest::Client,
@@ -43,35 +43,6 @@ impl ApiClient {
         Ok(token_respone.access_token)
     }
 
-    pub async fn get_artist(&self, access_token: String) -> Result<String, reqwest::Error> {
-        let response = self
-            .client
-            .get("https://api.spotify.com/v1/artists/4Z8W4fKeB5YxbusRsdQVPb")
-            .bearer_auth(&access_token)
-            .send()
-            .await?;
-
-        let artist_respone: ArtistResponse = response.json().await?;
-
-        Ok(artist_respone.name)
-    }
-
-    pub async fn get_playback_song(
-        &self,
-        access_token: String,
-    ) -> Result<Option<TrackObjectResponse>, reqwest::Error> {
-        let response = self
-            .client
-            .get("https://api.spotify.com/v1/me/player")
-            .bearer_auth(&access_token)
-            .send()
-            .await?;
-
-        let song_response: PlaybackResponse = response.json().await?;
-
-        Ok(song_response.item)
-    }
-
     pub async fn get_current_user(
         &self,
         access_token: &str,
@@ -90,7 +61,7 @@ impl ApiClient {
 
     pub async fn get_current_playing_track(
         &self,
-        access_token: &str
+        access_token: &str,
     ) -> Result<CurrentlyPlaying, reqwest::Error> {
         let response = self
             .client

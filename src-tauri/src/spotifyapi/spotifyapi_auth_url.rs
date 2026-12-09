@@ -12,7 +12,7 @@ pub fn sha256(plain: impl AsRef<[u8]>) -> [u8; 32] {
 }
 
 pub fn base64encode(input: &[u8]) -> String {
-    use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
     URL_SAFE_NO_PAD.encode(input)
 }
 
