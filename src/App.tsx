@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import reactLogo from "./assets/react.svg";
 import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
@@ -7,10 +7,23 @@ function App() {
   const [greetMsg, setGreetMsg] = useState("");
   const [name, setName] = useState("");
 
+  const [link, setLink] = useState("");
+
   async function greet() {
     // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
     setGreetMsg(await invoke("greet", { name }));
   }
+
+  useEffect(() => {
+    const loadLink = async () => {
+      try {
+        setLink(await invoke("get_auth_link"));
+      } catch (error) {
+        console.error("loadLink fehlgeschlagen:", error);
+      }
+    };
+    void loadLink();
+  }, []);
 
   return (
     <main className="container">
@@ -43,6 +56,8 @@ function App() {
         />
         <button type="submit">Greet</button>
       </form>
+
+      <a href={link}>{link}</a>
       <p>{greetMsg}</p>
     </main>
   );
